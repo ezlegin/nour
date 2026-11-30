@@ -3,6 +3,8 @@ import SmoothScroll from "@/components/site/SmoothScroll";
 import "./globals.css";
 import { Metadata, Viewport } from "next";
 
+const PRELOAD_FONTS = ["Regular", "Medium", "Bold", "Black"];
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -10,6 +12,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fa" dir="rtl">
+      <head>
+        {/* the weights on every first screen; the rest load on use */}
+        {PRELOAD_FONTS.map((name) => (
+          <link
+            key={name}
+            rel="preload"
+            href={`/fonts/woff2/KalamehWeb-${name}.woff2`}
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+        ))}
+      </head>
       <body className="min-h-screen antialiased">
         {children}
         <SmoothScroll />

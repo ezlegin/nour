@@ -56,7 +56,7 @@
 :root {
   --radius: 0.375rem;
 
-  --font-kalameh: "KalamehWeb", ui-sans-serif, system-ui, sans-serif;
+  --font-kalameh: "KalamehWeb", "KalamehWeb Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-cormorant: "Cormorant Garamond", "Times New Roman", serif;
 
   --paper: #f4f4f3;
