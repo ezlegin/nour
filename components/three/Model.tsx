@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { isMetalMaterial } from "@/lib/glazes";
@@ -19,8 +19,8 @@ type GlazeEntry = {
   primary: boolean;
 };
 
-/** Pieces whose lip can take a gold edge: plates, bowls, saucers and cups. */
-const LIPPED = /^(circle|naalbaki|cup)/i;
+/** Pieces whose lip can take a gold edge: plates, platters, bowls, saucers and cups. */
+const LIPPED = /^(circle|naalbaki|cup|dis)/i;
 
 /**
  * Give every vertex its depth below the top of its own piece, in metres. Each
@@ -92,6 +92,8 @@ export default function Model({
   const root = useRef<THREE.Group>(null);
   const spinner = useRef<THREE.Group>(null);
   const pointer = useRef({ x: 0, y: 0 });
+  // the Stage renders on demand, so material changes must ask for a frame
+  const invalidate = useThree((state) => state.invalidate);
 
   const { scene, glazeEntries, goldMats } = useMemo(() => {
     const clone = gltf.scene.clone(true);
@@ -198,14 +200,16 @@ export default function Model({
       material.clearcoatRoughness = surface.ccRoughness;
       material.envMapIntensity = surface.env;
     }
-  }, [color, finish, glazeEntries, preserveAccents]);
+    invalidate();
+  }, [color, finish, glazeEntries, preserveAccents, invalidate]);
 
   useEffect(() => {
     for (const entry of glazeEntries) {
       const edge = entry.material.userData.goldEdge as { value: number } | undefined;
       if (edge) edge.value = goldEdge ? 1 : 0;
     }
-  }, [goldEdge, glazeEntries]);
+    invalidate();
+  }, [goldEdge, glazeEntries, invalidate]);
 
   useEffect(() => {
     for (const material of goldMats) {
@@ -223,7 +227,8 @@ export default function Model({
         material.color.set(color);
       }
     }
-  }, [goldRim, color, goldMats, finish]);
+    invalidate();
+  }, [goldRim, color, goldMats, finish, invalidate]);
 
   useEffect(() => {
     if (!root.current) return;

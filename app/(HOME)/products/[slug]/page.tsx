@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import CareFeatures from "@/components/shop/CareFeatures";
 import ProductDetail from "@/components/shop/ProductDetail";
 import ProductGrid from "@/components/shop/ProductGrid";
 import SectionHeading from "@/components/shop/SectionHeading";
@@ -32,11 +33,12 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <ProductDetail product={product} model={model} />
+      <CareFeatures />
 
       {related.length > 0 && (
         <section className="shell pb-20 pt-6 lg:pb-28">
           <SectionHeading
-            index="۰۵"
+            index="۰۶"
             eyebrow="در همین خانواده"
             title={<>قطعه‌های مرتبط.</>}
             description="با همان فرم و همان هشت لعاب."

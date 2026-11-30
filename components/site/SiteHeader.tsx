@@ -84,7 +84,7 @@ export default function SiteHeader() {
           : "bg-brand-paper/0",
       )}
     >
-      <div className="shell grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-6">
+      <div className="shell grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-6">
         {/* primary nav */}
         <nav aria-label="ناوبری اصلی" className="hidden items-center gap-1 lg:flex">
           {desktopLinks.map((link) => {
@@ -152,10 +152,10 @@ export default function SiteHeader() {
           </a>
           <Link
             href="/#contact"
-            className="group hidden h-11 items-center gap-2.5 rounded-full bg-brand-ink ps-5 pe-1.5 text-[0.82rem] font-medium text-brand-paper transition-colors duration-300 hover:bg-brand-clay sm:inline-flex"
+            className="group hidden h-10 items-center gap-2.5 rounded-full bg-brand-ink ps-5 pe-1.5 text-[0.82rem] font-medium text-brand-paper transition-colors duration-300 hover:bg-brand-clay sm:inline-flex"
           >
             استعلام قیمت
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-brand-paper/12 transition-transform duration-300 group-hover:-translate-x-0.5">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-paper/12 transition-transform duration-300 group-hover:-translate-x-0.5">
               <ArrowLeft size={14} />
             </span>
           </Link>

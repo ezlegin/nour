@@ -39,6 +39,7 @@ const TOPICS = [
   { key: "horeca", label: "رستوران و هتل" },
   { key: "corporate", label: "سفارش سازمانی" },
   { key: "tech", label: "پرسش فنی" },
+  { key: "other", label: "سایر" },
 ];
 
 function CopyButton({ value, label }: { value: string; label: string }) {
@@ -66,12 +67,17 @@ function CopyButton({ value, label }: { value: string; label: string }) {
 
 export default function Contact() {
   const [topic, setTopic] = useState(TOPICS[0].key);
+  const [otherTopic, setOtherTopic] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<Status>("idle");
 
-  const subject = () => `${TOPICS.find((item) => item.key === topic)?.label} — ${name}`;
+  const topicLabel = () =>
+    topic === "other"
+      ? otherTopic.trim() || "سایر"
+      : TOPICS.find((item) => item.key === topic)?.label;
+  const subject = () => `${topicLabel()} — ${name}`;
 
   // Opens the visitor's own mail app with the message written out: used when
   // no form service is configured, and offered when the service fails.
@@ -101,7 +107,7 @@ export default function Contact() {
           access_key: FORM_KEY,
           subject: `پیام سایت چینی نور · ${subject()}`,
           from_name: "سایت چینی نور",
-          "موضوع": TOPICS.find((item) => item.key === topic)?.label,
+          "موضوع": topicLabel(),
           "نام": name,
           "تلفن": phone || "—",
           "پیام": message.trim(),
@@ -115,6 +121,7 @@ export default function Contact() {
       setName("");
       setPhone("");
       setMessage("");
+      setOtherTopic("");
     } catch {
       setStatus("error");
     }
@@ -197,8 +204,8 @@ export default function Contact() {
                 <CopyButton value={ADDRESS} label="نشانی" />
               </div>
 
-              {/* a drawn sketch of the route, not a live map */}
-              <div className="relative mt-5 min-h-[8.5rem] flex-1 overflow-hidden rounded-2xl border border-brand-ink/8 bg-[#ecebe6]">
+              {/* a drawn sketch of the route, north up: Zanjan lies north-west of Abhar */}
+              <div className="relative mt-5 min-h-[11rem] flex-1 overflow-hidden rounded-2xl border border-brand-ink/8 bg-[#ecebe6]">
                 <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
                   <defs>
                     <pattern id="contact-grid" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -206,19 +213,21 @@ export default function Contact() {
                     </pattern>
                   </defs>
                   <rect width="400" height="160" fill="url(#contact-grid)" />
-                  <path d="M-10 128C80 118 130 70 210 74S330 40 410 22" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" />
-                  <path d="M-10 128C80 118 130 70 210 74S330 40 410 22" fill="none" stroke="#d6d3c9" strokeWidth="1.5" strokeDasharray="6 7" />
-                  <circle cx="352" cy="36" r="5" fill="#1d1b17" fillOpacity="0.35" />
-                  <circle cx="44" cy="122" r="5" fill="#1d1b17" fillOpacity="0.35" />
-                  <circle cx="210" cy="74" r="20" fill="#df8069" fillOpacity="0.16" />
-                  <circle cx="210" cy="74" r="8" fill="#df8069" />
-                  <circle cx="210" cy="74" r="3" fill="#fff" />
+                  <path d="M410 128C320 118 270 70 190 74S70 40 -10 22" fill="none" stroke="#fff" strokeWidth="12" strokeLinecap="round" />
+                  <path d="M410 128C320 118 270 70 190 74S70 40 -10 22" fill="none" stroke="#d6d3c9" strokeWidth="1.5" strokeDasharray="6 7" />
+                  <circle cx="48" cy="36" r="5" fill="#1d1b17" fillOpacity="0.35" />
+                  <circle cx="356" cy="122" r="5" fill="#1d1b17" fillOpacity="0.35" />
+                  <circle cx="286.2" cy="92" r="20" fill="#df8069" fillOpacity="0.16" />
+                  <circle cx="286.2" cy="92" r="8" fill="#df8069" />
+                  <circle cx="286.2" cy="92" r="3" fill="#fff" />
+                  {/* the label rides with the marker, whatever the crop */}
+                  <rect x="246" y="46" width="80" height="22" rx="11" fill="#1d1b17" />
+                  <text x="286" y="61" textAnchor="middle" fontSize="9.5" fill="#f7f5f0" style={{ fontFamily: "inherit" }}>
+                    کیلومتر ۲۵
+                  </text>
                 </svg>
-                <span className="absolute right-[8%] top-[10%] text-[0.68rem] text-brand-ink/45">زنجان</span>
-                <span className="absolute bottom-[10%] left-[6%] text-[0.68rem] text-brand-ink/45">ابهر</span>
-                <span className="absolute left-1/2 top-[54%] -translate-x-1/2 rounded-full bg-brand-ink px-3 py-1 text-[0.7rem] text-brand-paper">
-                  کیلومتر ۲۵
-                </span>
+                <span className="absolute left-[8%] top-[10%] text-[0.68rem] text-brand-ink/45">زنجان</span>
+                <span className="absolute bottom-[10%] right-[6%] text-[0.68rem] text-brand-ink/45">ابهر</span>
               </div>
 
               <a
@@ -273,6 +282,18 @@ export default function Contact() {
                   );
                 })}
               </div>
+              {topic === "other" && (
+                <input
+                  required
+                  autoFocus
+                  name="topic_other"
+                  value={otherTopic}
+                  onChange={(event) => setOtherTopic(event.target.value)}
+                  placeholder="موضوع پیام را بنویسید"
+                  aria-label="موضوع دیگر"
+                  className={cn(field, "mt-3")}
+                />
+              )}
             </fieldset>
 
             <div className="mt-6 grid gap-4 sm:grid-cols-2">

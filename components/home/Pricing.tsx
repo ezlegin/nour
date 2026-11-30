@@ -18,25 +18,23 @@ const TONES = [WHITE, ...GLAZES.map(({ slug, name_fa, hex }) => ({ slug, name_fa
 
 const isSet = (product: CardProduct) => product.categories[0]?.slug === "dinner-sets";
 
+/** Products left out of the price list (still in the catalogue). */
+const HIDDEN = new Set(["creamer"]);
+const priced = catalogue.filter((item) => !HIDDEN.has(item.url));
+
 const GROUPS = [
-  { key: "sets", title: "سرویس‌ها", unit: "قیمت هر دست", items: catalogue.filter(isSet) },
-  { key: "pieces", title: "تک‌قطعه‌ها", unit: "قیمت هر عدد", items: catalogue.filter((item) => !isSet(item)) },
+  { key: "sets", title: "سرویس‌ها", unit: "قیمت هر دست", items: priced.filter(isSet) },
+  { key: "pieces", title: "تک‌قطعه‌ها", unit: "قیمت هر عدد", items: priced.filter((item) => !isSet(item)) },
 ];
 
 const toman = (n: number) => n.toLocaleString("fa-IR");
 const fa = (n: number) => n.toLocaleString("fa-IR", { minimumIntegerDigits: 2 });
 
-function meta(product: CardProduct) {
-  if (!isSet(product)) return product.categories[0]?.name_fa ?? "";
-  if (product.pieceCount && product.pieceCount > 1) return `${toman(product.pieceCount)} پارچه`;
-  return "سرویس کامل";
-}
-
 export default function Pricing() {
   const section = useRef<HTMLElement>(null);
   const near = useNearViewport(section, "300px");
   const [visible, setVisible] = useState(false);
-  const [selected, setSelected] = useState(catalogue[0]);
+  const [selected, setSelected] = useState(priced[0]);
   const [tone, setTone] = useState(0); // 0 = white
   const [gold, setGold] = useState(false); // gold edge, where the piece takes one
   const [ready, setReady] = useState(false);
@@ -108,7 +106,7 @@ export default function Pricing() {
           <div className="flex flex-col gap-5">
             {GROUPS.map((group) => (
               <div key={group.key} className="rounded-3xl border border-brand-ink/10 bg-brand-cream p-3 sm:p-4">
-                <div className="grid grid-cols-[1fr_4.7rem_4.7rem] items-end gap-x-2 px-3 pb-3 pt-2 sm:grid-cols-[1fr_7.5rem_7.5rem] sm:gap-x-4 sm:px-4">
+                <div className="grid grid-cols-[1fr_4.7rem_4.7rem] items-end gap-x-2 px-3 pb-3 pt-2 sm:grid-cols-[1fr_6rem_6rem] sm:gap-x-2 sm:px-4">
                   <div>
                     <h3 className="text-[1.15rem] font-black">{group.title}</h3>
                     <p className="mt-1 text-[0.74rem] text-brand-ink/45">
@@ -148,12 +146,12 @@ export default function Pricing() {
                           onFocus={() => select(product)}
                           aria-pressed={active}
                           className={cn(
-                            "relative grid w-full grid-cols-[1fr_4.7rem_4.7rem] items-center gap-x-2 rounded-2xl px-3 py-3.5 text-start transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brand-clay sm:grid-cols-[1fr_7.5rem_7.5rem] sm:gap-x-4 sm:px-4",
+                            "relative grid w-full grid-cols-[1fr_4.7rem_4.7rem] items-center gap-x-2 rounded-2xl px-3 py-3.5 text-start transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brand-clay sm:grid-cols-[1fr_6rem_6rem] sm:gap-x-2 sm:px-4",
                             active ? "bg-brand-ink text-brand-paper" : "hover:bg-brand-ink/[0.04]",
                           )}
                         >
                           <span className="min-w-0">
-                            <span className="flex items-center gap-2 text-[0.88rem] font-bold leading-6 sm:text-[0.95rem]">
+                            <span className="flex items-center gap-2 text-[0.88rem] font-medium leading-6 sm:text-[0.95rem]">
                               <span className="sm:truncate">{product.title_fa}</span>
                               {gold && product.goldEdge && (
                                 <span
@@ -162,14 +160,6 @@ export default function Pricing() {
                                   aria-label="با لب طلا"
                                 />
                               )}
-                            </span>
-                            <span
-                              className={cn(
-                                "mt-0.5 block text-[0.72rem]",
-                                active ? "text-brand-paper/55" : "text-brand-ink/45",
-                              )}
-                            >
-                              {meta(product)}
                             </span>
                           </span>
                           {[
@@ -180,7 +170,7 @@ export default function Pricing() {
                               key={i}
                               className={cn(
                                 "text-end text-[0.84rem] tabular-nums transition-opacity duration-300 sm:text-[0.95rem]",
-                                lit ? "font-bold" : "opacity-45",
+                                "opacity-70",
                                 lit && active && "text-brand-gold",
                               )}
                             >
@@ -214,13 +204,12 @@ export default function Pricing() {
 
               <div className="relative z-10 flex items-start justify-between gap-4 p-5 sm:p-6">
                 <div className="min-w-0">
-                  <p className="text-[0.74rem] text-brand-ink/50">{meta(selected)}</p>
-                  <p key={selected.url} className="fade-in-soft mt-1 text-[1.15rem] font-black leading-8">
+                  <p key={selected.url} className="fade-in-soft text-[1.15rem] font-black leading-8">
                     {selected.title_fa}
                   </p>
                 </div>
                 <span className="shrink-0 text-[0.72rem] tabular-nums text-brand-ink/35">
-                  {fa(catalogue.indexOf(selected) + 1)} / {fa(catalogue.length)}
+                  {fa(priced.indexOf(selected) + 1)} / {fa(priced.length)}
                 </span>
               </div>
 
@@ -287,41 +276,38 @@ export default function Pricing() {
                 <button
                   type="button"
                   role="switch"
-                  aria-checked={edged}
-                  disabled={!canGold}
+                  aria-checked={gold}
                   onClick={() => setGold((on) => !on)}
                   className={cn(
                     "mt-5 flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-start transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-clay",
-                    edged ? "border-brand-gold/60 bg-brand-gold/10" : "border-brand-ink/10 bg-brand-cream/70",
-                    canGold ? "hover:border-brand-gold/60" : "cursor-not-allowed opacity-55",
+                    gold ? "border-brand-gold/60 bg-brand-gold/10" : "border-brand-ink/10 bg-brand-cream/70",
+                    "hover:border-brand-gold/60",
                   )}
                 >
                   <span
                     className={cn(
                       "h-7 w-7 shrink-0 rounded-full border-[3px] bg-brand-cream transition-colors duration-300",
-                      edged ? "border-brand-gold" : "border-brand-ink/15",
+                      gold ? "border-brand-gold" : "border-brand-ink/15",
                     )}
                     aria-hidden="true"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[0.9rem] font-bold">لب طلا</span>
                     <span className="block text-[0.74rem] leading-6 text-brand-ink/55">
-                      {canGold
-                        ? `خط طلایی دور لبه · ${toman(GOLD_EDGE_SURCHARGE)} تومان بیشتر`
-                        : "فقط برای ظروف فرم گرد"}
+                      {`برای همه ظروف فرم گرد · ${toman(GOLD_EDGE_SURCHARGE)} تومان بیشتر`}
                     </span>
                   </span>
                   <span
                     className={cn(
                       "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300",
-                      edged ? "bg-brand-gold" : "bg-brand-ink/15",
+                      gold ? "bg-brand-gold" : "bg-brand-ink/15",
                     )}
                     aria-hidden="true"
                   >
                     <span
                       className={cn(
                         "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all duration-300",
-                        edged ? "start-[1.375rem]" : "start-0.5",
+                        gold ? "start-[1.375rem]" : "start-0.5",
                       )}
                     />
                   </span>

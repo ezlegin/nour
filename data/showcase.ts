@@ -72,20 +72,25 @@ const rows: Row[] = [
 ];
 
 /**
- * "Lab-tala": a gold band on the lip. Only the round form takes it, and the
- * mug does not. PLACEHOLDER surcharge, in toman, on top of either price.
+ * "Lab-tala": a gold band on the lip of plates, bowls, cups and the mug. PLACEHOLDER surcharge, in toman, on top of either price.
  */
 export const GOLD_EDGE_SURCHARGE = 200_000;
 
 const GOLD_EDGE = new Set([
   "dinner-set-30",
+  "dinner-set-flat",
   "dinner-set-33",
+  "tea-set-15",
+  "tea-set-17",
+  "tea-set-18",
+  "flat-plate-30",
   "round-plate-26",
   "fruit-plate-19",
   "salad-bowl-20",
   "soup-bowl-14",
   "khoresh-bowl-20",
   "yogurt-bowl-14",
+  "mug-350",
   "cup-saucer",
 ]);
 

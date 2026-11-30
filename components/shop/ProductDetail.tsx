@@ -5,15 +5,10 @@ import Link from "next/link";
 import {
   ArrowLeft,
   Box,
-  Droplets,
-  Flame,
   Mail,
-  Microwave,
   Phone,
-  Refrigerator,
   RotateCcw,
   Ruler,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import Stage from "@/components/three/Stage";
@@ -41,35 +36,6 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
     <div className="flex items-baseline justify-between gap-6 border-b border-brand-ink/8 py-3 last:border-b-0">
       <dt className="shrink-0 text-[0.82rem] text-brand-ink/50">{label}</dt>
       <dd className="text-end text-[0.88rem] font-medium leading-7 text-brand-ink/85">{value}</dd>
-    </div>
-  );
-}
-
-function Care({
-  icon: Icon,
-  label,
-  ok,
-  note,
-}: {
-  icon: typeof Flame;
-  label: string;
-  ok: boolean;
-  note?: string;
-}) {
-  return (
-    <div className="flex items-start gap-3 rounded-2xl border border-brand-ink/8 bg-brand-paper p-4">
-      <span
-        className={cn(
-          "grid h-9 w-9 shrink-0 place-items-center rounded-xl",
-          ok ? "bg-[#4f8a74]/12 text-[#3f7562]" : "bg-brand-clay/12 text-[#9b4a37]",
-        )}
-      >
-        <Icon size={17} />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[0.84rem] font-bold">{label}</p>
-        <p className="mt-0.5 text-[0.74rem] leading-6 text-brand-ink/55">{note ?? (ok ? "مناسب" : "مناسب نیست")}</p>
-      </div>
     </div>
   );
 }
@@ -219,7 +185,7 @@ export default function ProductDetail({ product, model }: Props) {
                     aria-pressed={active}
                     title={item.name_fa}
                     className={cn(
-                      "relative h-8 w-8 rounded-full shadow-[inset_0_-3px_6px_rgba(0,0,0,0.14),inset_0_2px_3px_rgba(255,255,255,0.45)] ring-1 ring-inset ring-brand-ink/15 transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-clay sm:h-9 sm:w-9",
+                      "relative h-7 w-7 rounded-full shadow-[inset_0_-3px_6px_rgba(0,0,0,0.14),inset_0_2px_3px_rgba(255,255,255,0.45)] ring-1 ring-inset ring-brand-ink/15 transition-transform duration-300 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-clay sm:h-8 sm:w-8",
                       active && "-translate-y-0.5",
                       i === 0 && "me-2",
                     )}
@@ -236,8 +202,8 @@ export default function ProductDetail({ product, model }: Props) {
               })}
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="flex rounded-full border border-brand-ink/12 bg-brand-paper p-1 text-[0.8rem]">
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              <div className="flex rounded-full border border-brand-ink/12 bg-brand-paper p-0.5 text-[0.76rem]">
                 {(["gloss", "matte"] as const).map((value) => (
                   <button
                     key={value}
@@ -245,7 +211,7 @@ export default function ProductDetail({ product, model }: Props) {
                     onClick={() => setFinish(value)}
                     aria-pressed={finish === value}
                     className={cn(
-                      "flex-1 rounded-full py-2 transition-colors",
+                      "rounded-full px-4 py-1.5 transition-colors",
                       finish === value ? "bg-brand-ink text-brand-paper" : "text-brand-ink/55 hover:text-brand-ink",
                     )}
                   >
@@ -261,7 +227,7 @@ export default function ProductDetail({ product, model }: Props) {
                 disabled={!canGold}
                 onClick={() => setGold((on) => !on)}
                 className={cn(
-                  "flex items-center justify-between gap-3 rounded-full border px-4 py-2 text-[0.8rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-clay",
+                  "flex items-center gap-2.5 rounded-full border px-3.5 py-[0.45rem] text-[0.76rem] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-clay",
                   edged ? "border-brand-gold/60 bg-brand-gold/10" : "border-brand-ink/12 bg-brand-paper",
                   canGold ? "hover:border-brand-gold/60" : "cursor-not-allowed opacity-50",
                 )}
@@ -353,30 +319,6 @@ export default function ProductDetail({ product, model }: Props) {
                 </ul>
               </div>
             )}
-          </section>
-
-          {/* --------------------------------------------------- care */}
-          <section className="mt-8" aria-labelledby="care-title">
-            <h2 id="care-title" className="flex items-center gap-2 text-[1.2rem] font-black">
-              <ShieldCheck size={18} className="text-brand-clay" />
-              استفاده و نگهداری
-            </h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Care
-                icon={Droplets}
-                label="ماشین ظرفشویی"
-                ok
-                note={edged ? "مناسب؛ برای ماندگاری لب طلا شست‌وشوی دستی بهتر است" : "مناسب"}
-              />
-              <Care
-                icon={Microwave}
-                label="مایکروویو"
-                ok={!edged}
-                note={edged ? "قطعه‌ی لب طلا را در مایکروویو نگذارید" : "مناسب"}
-              />
-              <Care icon={Refrigerator} label="یخچال" ok note="مناسب نگهداری غذا" />
-              <Care icon={Flame} label="تغییر دمای ناگهانی" ok={false} note="ظرف داغ را مستقیم روی سطح سرد یا آب سرد نگذارید" />
-            </div>
           </section>
 
           <Link
